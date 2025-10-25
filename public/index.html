@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudNord Shield - Minecraft DDoS Protection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .login-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 450px;
+            margin: 50px auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .stat-card p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            font-weight: bold;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 5px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .tab-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table th, .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .table th {
+            background: rgba(255, 255, 255, 0.1);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-small:hover {
+            background: #d32f2f;
+            transform: scale(1.05);
+        }
+        
+        .btn-add {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .btn-add:hover {
+            background: linear-gradient(45deg, #1976D2, #2196F3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 40px;
+            border-radius: 15px;
+            width: 450px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        .modal h3 {
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            text-align: center;
+        }
+        
+        .modal .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .modal .btn {
+            width: auto;
+            margin-right: 15px;
+            padding: 12px 25px;
+        }
+        
+        .error {
+            background: #f44336;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .success {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status-online {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .status-offline {
+            color: #f44336;
+            font-weight: bold;
+        }
+        
+        .proxy-endpoint {
+            background: rgba(0,0,0,0.3);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="loginForm" class="login-form">
+            <h2>🛡️ CloudNord Shield</h2>
+            <p style="margin-bottom: 30px; text-align: center; opacity: 0.9;">Minecraft DDoS Protection System</p>
+            
+            <form id="login">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" value="admin" required>
+                </div>
+                <button type="submit" class="btn" id="loginBtn">🔐 Sign In</button>
+            </form>
+            
+            <div id="loginError" class="error" style="display: none;"></div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard">
+            <div class="header">
+                <h1>🛡️ CloudNord Shield</h1>
+                <p>Minecraft DDoS Protection System</p>
+                <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <h3 id="totalServers">0</h3>
+                    <p>🖥️ Total Servers</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="activeServers">0</h3>
+                    <p>🛡️ Active Protection</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="bannedIPs">0</h3>
+                    <p>🚫 Banned IPs</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="systemStatus" class="status-online">Online</h3>
+                    <p>⚡ System Status</p>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('servers')">🖥️ Servers</button>
+                <button class="tab" onclick="showTab('bans')">🚫 Bans</button>
+            </div>
+
+            <!-- Servers Tab -->
+            <div id="serversTab" class="tab-content">
+                <button class="btn-add" onclick="showAddServerModal()">➕ Add Server Protection</button>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Real Server</th>
+                            <th>Proxy Endpoint</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="serversTable">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 30px; font-size: 1.2em;">Loading servers...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bans Tab -->
+            <div id="bansTab" class="tab-content" style="display: none;">
+                <button class="btn-add" onclick="showAddBanModal()">🚫 Add IP Ban</button>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Reason</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bansTable">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 30px; font-size: 1.2em;">Loading bans...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Server Modal -->
+    <div id="addServerModal" class="modal">
+        <div class="modal-content">
+            <h3>🖥️ Add Server Protection</h3>
+            <form id="addServerForm">
+                <div class="form-group">
+                    <label for="serverIP">Real Server IP:</label>
+                    <input type="text" id="serverIP" placeholder="e.g., 51.79.45.120" required>
+                </div>
+                <div class="form-group">
+                    <label for="serverPort">Real Server Port:</label>
+                    <input type="number" id="serverPort" placeholder="e.g., 25565" required>
+                </div>
+                <button type="submit" class="btn">🛡️ Add Protection</button>
+                <button type="button" class="btn" onclick="hideAddServerModal()" style="background: #666;">❌ Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Ban Modal -->
+    <div id="addBanModal" class="modal">
+        <div class="modal-content">
+            <h3>🚫 Add IP Ban</h3>
+            <form id="addBanForm">
+                <div class="form-group">
+                    <label for="banIP">IP Address:</label>
+                    <input type="text" id="banIP" placeholder="e.g., 192.168.1.100" required>
+                </div>
+                <div class="form-group">
+                    <label for="banReason">Reason (Optional):</label>
+                    <input type="text" id="banReason" placeholder="e.g., DDoS attack">
+                </div>
+                <button type="submit" class="btn">🚫 Add Ban</button>
+                <button type="button" class="btn" onclick="hideAddBanModal()" style="background: #666;">❌ Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('cloudnord_token');
+        let updateInterval;
+
+        // Initialize
+        if (token) {
+            showDashboard();
+            loadData();
+            startRealTimeUpdates();
+        }
+
+        // Login
+        document.getElementById('login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            document.getElementById('loginBtn').disabled = true;
+            document.getElementById('loginBtn').textContent = '⏳ Signing In...';
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    token = data.token;
+                    localStorage.setItem('cloudnord_token', token);
+                    showDashboard();
+                    loadData();
+                    startRealTimeUpdates();
+                    showSuccess('✅ Login successful!');
+                } else {
+                    showError('loginError', data.error || 'Login failed');
+                }
+            } catch (err) {
+                showError('loginError', '❌ Network error');
+            } finally {
+                document.getElementById('loginBtn').disabled = false;
+                document.getElementById('loginBtn').textContent = '🔐 Sign In';
+            }
+        });
+
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        // Load data
+        async function loadData() {
+            await Promise.all([loadDashboard(), loadServers(), loadBans()]);
+        }
+
+        // Load dashboard
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                document.getElementById('totalServers').textContent = data.totalServers || 0;
+                document.getElementById('activeServers').textContent = data.activeServers || 0;
+                document.getElementById('bannedIPs').textContent = data.bannedIPs || 0;
+                document.getElementById('systemStatus').textContent = data.systemStatus || 'Online';
+                document.getElementById('systemStatus').className = 'status-online';
+            } catch (err) {
+                console.error('Failed to load dashboard:', err);
+            }
+        }
+
+        // Load servers
+        async function loadServers() {
+            try {
+                const response = await fetch('/api/servers', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const tbody = document.getElementById('serversTable');
+                tbody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 30px; font-size: 1.2em;">No servers protected yet. Click "Add Server Protection" to get started!</td></tr>';
+                    return;
+                }
+                
+                data.forEach(server => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td><strong>${server.real_ip}:${server.real_port}</strong></td>
+                        <td><span class="proxy-endpoint">[YOUR VPS IP]:${server.proxy_port}</span></td>
+                        <td><span style="background: ${server.status === 'active' ? '#4CAF50' : '#f44336'}; color: white; padding: 5px 10px; border-radius: 5px; border-radius: 5px;">${server.status.toUpperCase()}</span></td>
+                        <td><button class="btn-small" onclick="removeServer(${server.id})">🗑️ Remove</button></td>
+                    `;
+                });
+            } catch (err) {
+                console.error('Failed to load servers:', err);
+            }
+        }
+
+        // Load bans
+        async function loadBans() {
+            try {
+                const response = await fetch('/api/bans', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const tbody = document.getElementById('bansTable');
+                tbody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 30px; font-size: 1.2em;">No banned IPs yet. Click "Add IP Ban" to block malicious IPs!</td></tr>';
+                    return;
+                }
+                
+                data.forEach(ban => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td><strong>${ban.ip}</strong></td>
+                        <td>${ban.reason || 'No reason specified'}</td>
+                        <td>${new Date(ban.created_at).toLocaleDateString()}</td>
+                        <td><button class="btn-small" onclick="removeBan(${ban.id})">🗑️ Remove</button></td>
+                    `;
+                });
+            } catch (err) {
+                console.error('Failed to load bans:', err);
+            }
+        }
+
+        // Add server
+        document.getElementById('addServerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ip = document.getElementById('serverIP').value;
+            const port = document.getElementById('serverPort').value;
+            
+            try {
+                const response = await fetch('/api/servers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ real_ip: ip, real_port: port })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    hideAddServerModal();
+                    loadData();
+                    showSuccess('🛡️ Server protection added successfully!');
+                } else {
+                    showError('addServerError', data.error || 'Failed to add server');
+                }
+            } catch (err) {
+                showError('addServerError', '❌ Network error');
+            }
+        });
+
+        // Add ban
+        document.getElementById('addBanForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ip = document.getElementById('banIP').value;
+            const reason = document.getElementById('banReason').value;
+            
+            try {
+                const response = await fetch('/api/bans', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ ip, reason })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    hideAddBanModal();
+                    loadData();
+                    showSuccess('🚫 IP banned successfully!');
+                } else {
+                    showError('addBanError', data.error || 'Failed to add ban');
+                }
+            } catch (err) {
+                showError('addBanError', '❌ Network error');
+            }
+        });
+
+        // Remove server
+        async function removeServer(id) {
+            if (confirm('Are you sure you want to remove this server protection?')) {
+                try {
+                    const response = await fetch(`/api/servers/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        loadData();
+                        showSuccess('🗑️ Server protection removed');
+                    } else {
+                        showError('removeServerError', 'Failed to remove server');
+                    }
+                } catch (err) {
+                    showError('removeServerError', '❌ Network error');
+                }
+            }
+        }
+
+        // Remove ban
+        async function removeBan(id) {
+            if (confirm('Are you sure you want to remove this ban?')) {
+                try {
+                    const response = await fetch(`/api/bans/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        loadData();
+                        showSuccess('🗑️ Ban removed successfully');
+                    } else {
+                        showError('removeBanError', 'Failed to remove ban');
+                    }
+                } catch (err) {
+                    showError('removeBanError', '❌ Network error');
+                }
+            }
+        }
+
+        // Show/hide modals
+        function showAddServerModal() {
+            document.getElementById('addServerModal').style.display = 'block';
+        }
+
+        function hideAddServerModal() {
+            document.getElementById('addServerModal').style.display = 'none';
+            document.getElementById('addServerForm').reset();
+        }
+
+        function showAddBanModal() {
+            document.getElementById('addBanModal').style.display = 'block';
+        }
+
+        function hideAddBanModal() {
+            document.getElementById('addBanModal').style.display = 'none';
+            document.getElementById('addBanForm').reset();
+        }
+
+        // Show tabs
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        // Real-time updates
+        function startRealTimeUpdates() {
+            updateInterval = setInterval(loadData, 10000); // Update every 10 seconds
+        }
+
+        function stopRealTimeUpdates() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+        }
+
+        // Logout
+        function logout() {
+            token = null;
+            localStorage.removeItem('cloudnord_token');
+            stopRealTimeUpdates();
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            showSuccess('👋 Logged out successfully');
+        }
+
+        // Utility functions
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = message;
+                element.style.display = 'block';
+                setTimeout(() => element.style.display = 'none', 5000);
+            }
+        }
+
+        function showSuccess(message) {
+            const div = document.createElement('div');
+            div.className = 'success';
+            div.textContent = message;
+            div.style.position = 'fixed';
+            div.style.top = '20px';
+            div.style.right = '20px';
+            div.style.zIndex = '1000';
+            div.style.padding = '15px 25px';
+            div.style.borderRadius = '8px';
+            div.style.fontWeight = 'bold';
+            div.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
